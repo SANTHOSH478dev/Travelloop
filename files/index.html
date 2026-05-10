@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Traveloop – Plan Your Perfect Journey</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --amber: #F5A623;
+  --amber-dark: #e08b00;
+  --teal: #0D9488;
+  --teal-light: #14B8A6;
+  --navy: #0F1D2E;
+  --navy-mid: #1A2E44;
+  --slate: #2D3748;
+  --muted: #718096;
+  --light: #F7F8FA;
+  --white: #FFFFFF;
+  --danger: #E53E3E;
+  --success: #38A169;
+  --border: #E2E8F0;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --card-hover: 0 8px 40px rgba(0,0,0,0.14);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--light);
+  color: var(--slate);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── UTILITIES ── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.gap-1 { gap: 8px; } .gap-2 { gap: 16px; } .gap-3 { gap: 24px; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.flex-col { flex-direction: column; }
+.w-full { width: 100%; }
+.text-center { text-align: center; }
+.text-sm { font-size: 13px; }
+.text-muted { color: var(--muted); }
+.font-serif { font-family: 'Playfair Display', serif; }
+.badge {
+  display: inline-block; padding: 3px 10px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.5px;
+}
+.badge-amber { background: #FFF3CD; color: var(--amber-dark); }
+.badge-teal { background: #CCFBF1; color: var(--teal); }
+.badge-slate { background: var(--border); color: var(--slate); }
+
+/* ── LOADER ── */
+#global-loader {
+  position: fixed; inset: 0; background: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 9999; transition: opacity 0.4s;
+}
+.loader-inner { text-align: center; color: white; }
+.loader-plane { font-size: 48px; animation: fly 1.5s ease-in-out infinite; }
+@keyframes fly { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-20px) rotate(5deg)} }
+.loader-inner p { margin-top: 16px; font-size: 18px; letter-spacing: 4px; opacity: 0.7; }
+
+/* ── NAV ── */
+#nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: var(--white); border-bottom: 1px solid var(--border);
+  height: 64px; display: flex; align-items: center; padding: 0 24px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif; font-size: 22px;
+  color: var(--navy); font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+}
+.nav-logo span { color: var(--amber); }
+.nav-links { display: flex; gap: 4px; margin-left: 32px; }
+.nav-link {
+  padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 500;
+  color: var(--muted); cursor: pointer; transition: all 0.2s; border: none; background: none;
+}
+.nav-link:hover, .nav-link.active { background: var(--light); color: var(--navy); }
+.nav-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--amber); color: white; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; cursor: pointer;
+}
+
+/* ── MAIN LAYOUT ── */
+#app-container { padding-top: 64px; min-height: 100vh; }
+.page { display: none; min-height: calc(100vh - 64px); }
+.page.active { display: block; }
+.container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; border-radius: var(--radius-sm); font-size: 14px;
+  font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+  font-family: 'DM Sans', sans-serif;
+}
+.btn-primary { background: var(--amber); color: white; }
+.btn-primary:hover { background: var(--amber-dark); transform: translateY(-1px); }
+.btn-teal { background: var(--teal); color: white; }
+.btn-teal:hover { background: #0b8a7e; transform: translateY(-1px); }
+.btn-navy { background: var(--navy); color: white; }
+.btn-navy:hover { background: var(--navy-mid); }
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--slate); }
+.btn-outline:hover { border-color: var(--teal); color: var(--teal); }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #c53030; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-icon { padding: 8px; border-radius: 8px; }
+
+/* ── CARDS ── */
+.card {
+  background: white; border-radius: var(--radius); padding: 24px;
+  box-shadow: var(--card-shadow); transition: box-shadow 0.2s;
+}
+.card:hover { box-shadow: var(--card-hover); }
+.card-sm { padding: 16px; }
+
+/* ── FORMS ── */
+.form-group { margin-bottom: 18px; }
+.form-label { display: block; font-size: 13px; font-weight: 600; color: var(--slate); margin-bottom: 6px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; padding: 10px 14px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; font-family: 'DM Sans', sans-serif; color: var(--slate);
+  transition: border-color 0.2s; outline: none; background: white;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--teal); }
+.form-textarea { resize: vertical; min-height: 80px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: white; border-radius: var(--radius); padding: 32px;
+  width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+  transform: translateY(20px); transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 24px; color: var(--navy); }
+
+/* ── AUTH PAGE ── */
+#auth-page {
+  min-height: 100vh; display: none;
+  background: var(--navy); position: relative; overflow: hidden;
+}
+#auth-page.active { display: flex; align-items: center; justify-content: center; }
+#auth-page::before {
+  content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.auth-box {
+  background: white; border-radius: 24px; padding: 48px; width: 440px;
+  position: relative; z-index: 1; box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+}
+.auth-logo { text-align: center; margin-bottom: 32px; }
+.auth-logo h1 { font-family: 'Playfair Display', serif; font-size: 32px; color: var(--navy); }
+.auth-logo h1 span { color: var(--amber); }
+.auth-logo p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+.auth-tabs { display: flex; gap: 0; margin-bottom: 28px; border-radius: 12px; overflow: hidden; border: 2px solid var(--border); }
+.auth-tab {
+  flex: 1; padding: 10px; text-align: center; font-weight: 600; font-size: 14px;
+  cursor: pointer; transition: all 0.2s; color: var(--muted); background: white;
+  border: none;
+}
+.auth-tab.active { background: var(--navy); color: white; }
+.auth-error { background: #FFF5F5; border: 1px solid #FED7D7; color: var(--danger); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
+
+/* ── DASHBOARD ── */
+.hero-greeting {
+  background: linear-gradient(135deg, var(--navy) 0%, #1e3a5f 100%);
+  border-radius: var(--radius); padding: 40px; color: white; margin-bottom: 32px;
+  position: relative; overflow: hidden;
+}
+.hero-greeting::after {
+  content: '✈️'; position: absolute; right: 32px; top: 50%;
+  transform: translateY(-50%); font-size: 80px; opacity: 0.15;
+}
+.hero-greeting h2 { font-family: 'Playfair Display', serif; font-size: 32px; margin-bottom: 8px; }
+.hero-greeting p { opacity: 0.7; font-size: 15px; }
+.dashboard-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: white; border-radius: var(--radius-sm); padding: 20px; text-align: center; box-shadow: var(--card-shadow); }
+.stat-number { font-size: 36px; font-weight: 700; color: var(--navy); font-family: 'Playfair Display', serif; }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--navy); margin-bottom: 16px; }
+.trip-card-mini {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  cursor: pointer; transition: all 0.2s; margin-bottom: 8px; background: white;
+}
+.trip-card-mini:hover { border-color: var(--teal); background: #F0FDFA; }
+.trip-icon { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg, var(--amber), #f7c948); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.city-pill {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 8px;
+  cursor: pointer; transition: all 0.2s; background: white;
+}
+.city-pill:hover { border-color: var(--amber); }
+.city-emoji { font-size: 24px; }
+
+/* ── TRIP CARDS ── */
+.trips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.trip-card {
+  background: white; border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--card-shadow); cursor: pointer; transition: all 0.2s;
+}
+.trip-card:hover { box-shadow: var(--card-hover); transform: translateY(-2px); }
+.trip-card-cover {
+  height: 140px; background: linear-gradient(135deg, var(--navy), var(--teal));
+  display: flex; align-items: center; justify-content: center; font-size: 48px;
+  position: relative;
+}
+.trip-card-body { padding: 20px; }
+.trip-card-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--navy); margin-bottom: 6px; }
+.trip-card-meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; margin-bottom: 14px; }
+.trip-card-actions { display: flex; gap: 8px; }
+
+/* ── ITINERARY ── */
+.stop-card {
+  background: white; border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--card-shadow); margin-bottom: 20px; border-left: 4px solid var(--teal);
+}
+.stop-header {
+  padding: 18px 20px; background: #F0FDFA; display: flex;
+  align-items: center; justify-content: space-between;
+}
+.stop-city { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--navy); }
+.stop-body { padding: 16px 20px; }
+.activity-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px;
+  border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px;
+}
+.activity-type-badge { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 600; text-transform: uppercase; }
+.type-sightseeing { background: #EBF8FF; color: #2B6CB0; }
+.type-food { background: #FFFAF0; color: #C05621; }
+.type-adventure { background: #F0FFF4; color: var(--success); }
+.type-culture { background: #FAF5FF; color: #6B46C1; }
+.type-nature { background: #F0FFF4; color: #276749; }
+.type-experience { background: #FFF5F5; color: var(--danger); }
+
+/* ── BUDGET ── */
+.budget-summary {
+  background: var(--navy); color: white; border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+}
+.budget-total { font-family: 'Playfair Display', serif; font-size: 42px; }
+.budget-bars { margin-top: 16px; }
+.budget-bar-item { margin-bottom: 12px; }
+.budget-bar-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+.budget-bar-track { height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+.budget-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+
+/* ── CHECKLIST ── */
+.checklist-item {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+  border-radius: 8px; border: 1px solid var(--border); margin-bottom: 8px;
+  transition: all 0.2s;
+}
+.checklist-item.packed { opacity: 0.6; }
+.checklist-item.packed .checklist-name { text-decoration: line-through; }
+.checklist-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0; }
+.checklist-check.checked { background: var(--success); border-color: var(--success); color: white; }
+.checklist-category-badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; background: var(--light); color: var(--muted); }
+
+/* ── NOTES ── */
+.note-card { background: #FFFBEB; border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; border-left: 3px solid var(--amber); }
+.note-time { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+.note-content { font-size: 14px; line-height: 1.6; }
+
+/* ── ADMIN ── */
+.admin-stat { background: white; border-radius: var(--radius-sm); padding: 24px; box-shadow: var(--card-shadow); text-align: center; }
+.admin-stat-num { font-size: 40px; font-weight: 700; font-family: 'Playfair Display', serif; color: var(--navy); }
+.admin-stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+/* ── SEARCH ── */
+.search-result-item {
+  padding: 14px 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  margin-bottom: 8px; cursor: pointer; transition: all 0.2s; display: flex;
+  align-items: center; justify-content: space-between; background: white;
+}
+.search-result-item:hover { border-color: var(--teal); background: #F0FDFA; }
+
+/* ── PROFILE ── */
+.profile-hero {
+  background: linear-gradient(135deg, var(--navy), var(--teal));
+  border-radius: var(--radius); padding: 40px; color: white; text-align: center; margin-bottom: 24px;
+}
+.profile-avatar-large {
+  width: 80px; height: 80px; border-radius: 50%; background: var(--amber); color: white;
+  font-size: 32px; font-weight: 700; display: flex; align-items: center;
+  justify-content: center; margin: 0 auto 16px; border: 4px solid rgba(255,255,255,0.3);
+}
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 500;
+  background: var(--navy); color: white; padding: 12px 20px; border-radius: 12px;
+  font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  transform: translateY(80px); transition: transform 0.3s;
+  display: flex; align-items: center; gap: 10px;
+}
+#toast.show { transform: translateY(0); }
+#toast.success { background: var(--success); }
+#toast.error { background: var(--danger); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 60px 20px; }
+.empty-icon { font-size: 64px; margin-bottom: 16px; }
+.empty-title { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--navy); margin-bottom: 8px; }
+.empty-desc { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .dashboard-grid { grid-template-columns: 1fr; }
+  .stat-cards { grid-template-columns: repeat(3, 1fr); }
+  .form-row { grid-template-columns: 1fr; }
+  .nav-links { display: none; }
+  .auth-box { padding: 32px 24px; width: 100%; max-width: 400px; }
+  .container { padding: 20px 16px; }
+}
+
+/* ── TABS ── */
+.tab-bar { display: flex; gap: 4px; background: var(--border); border-radius: 12px; padding: 4px; margin-bottom: 24px; }
+.tab-btn { flex: 1; padding: 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-radius: 8px; transition: all 0.2s; border: none; background: none; }
+.tab-btn.active { background: white; color: var(--navy); box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+
+/* ── PUBLIC VIEW ── */
+.public-banner {
+  background: linear-gradient(90deg, var(--teal), var(--teal-light)); color: white;
+  padding: 12px 24px; text-align: center; font-size: 14px;
+}
+
+/* ── TIMELINE VIEW ── */
+.timeline { position: relative; padding-left: 40px; }
+.timeline::before { content: ''; position: absolute; left: 14px; top: 0; bottom: 0; width: 2px; background: var(--border); }
+.timeline-stop { position: relative; margin-bottom: 28px; }
+.timeline-dot {
+  position: absolute; left: -33px; top: 4px; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--teal); border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--teal);
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="global-loader">
+  <div class="loader-inner">
+    <div class="loader-plane">✈️</div>
+    <p>TRAVELOOP</p>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">✓ Done</div>
+
+<!-- AUTH PAGE -->
+<div id="auth-page" class="page">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <h1>Travel<span>oop</span></h1>
+      <p>Personalized travel planning made easy</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+    <div id="auth-error" class="auth-error hidden"></div>
+    <!-- Login -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••">
+      </div>
+      <button class="btn btn-primary w-full" onclick="doLogin()" style="justify-content:center">Login</button>
+      <p class="text-center text-sm text-muted" style="margin-top:16px; cursor:pointer">Forgot Password?</p>
+    </div>
+    <!-- Signup -->
+    <div id="signup-form" class="hidden">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="signup-name" class="form-input" placeholder="John Doe">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="signup-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="signup-password" class="form-input" placeholder="Min 6 characters">
+      </div>
+      <button class="btn btn-primary w-full" onclick="doSignup()" style="justify-content:center">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="nav" class="hidden">
+  <div class="nav-logo" onclick="showPage('dashboard')">✈️ Travel<span style="color:var(--amber)">oop</span></div>
+  <div class="nav-links">
+    <button class="nav-link" onclick="showPage('dashboard')" data-page="dashboard">Home</button>
+    <button class="nav-link" onclick="showPage('my-trips')" data-page="my-trips">My Trips</button>
+    <button class="nav-link" onclick="showPage('city-search')" data-page="city-search">Explore</button>
+    <button class="nav-link" onclick="showPage('admin')" data-page="admin">Analytics</button>
+  </div>
+  <div class="nav-right">
+    <button class="btn btn-primary btn-sm" onclick="openCreateTripModal()">+ New Trip</button>
+    <div class="avatar" id="nav-avatar" onclick="showPage('profile')">?</div>
+  </div>
+</nav>
+
+<!-- APP CONTAINER -->
+<div id="app-container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="page">
+<div class="container">
+  <div class="hero-greeting">
+    <h2 id="greeting-text">Good morning, Traveler! 👋</h2>
+    <p>Ready for your next adventure? The world is waiting.</p>
+    <button class="btn btn-primary" style="margin-top:20px" onclick="openCreateTripModal()">✈️ Plan New Trip</button>
+  </div>
+  <div class="stat-cards">
+    <div class="stat-card"><div class="stat-number" id="stat-trips">0</div><div class="stat-label">My Trips</div></div>
+    <div class="stat-card"><div class="stat-number" id="stat-cities">0</div><div class="stat-label">Cities Planned</div></div>
+    <div class="stat-card"><div class="stat-number" id="stat-activities">0</div><div class="stat-label">Activities</div></div>
+  </div>
+  <div class="dashboard-grid">
+    <div>
+      <div class="section-title">Recent Trips</div>
+      <div id="recent-trips-list"><div class="text-muted text-sm">Loading...</div></div>
+    </div>
+    <div>
+      <div class="section-title">✨ Recommended</div>
+      <div id="recommended-cities"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MY TRIPS -->
+<div id="my-trips" class="page">
+<div class="container">
+  <div class="flex items-center justify-between" style="margin-bottom:24px">
+    <h1 class="font-serif" style="font-size:28px;color:var(--navy)">My Trips</h1>
+    <button class="btn btn-primary" onclick="openCreateTripModal()">+ Create Trip</button>
+  </div>
+  <div id="trips-grid" class="trips-grid"></div>
+</div>
+</div>
+
+<!-- TRIP DETAIL / ITINERARY -->
+<div id="trip-detail" class="page">
+<div class="container">
+  <div class="flex items-center gap-2" style="margin-bottom:20px">
+    <button class="btn btn-outline btn-sm" onclick="showPage('my-trips')">← Back</button>
+    <span id="trip-breadcrumb" style="color:var(--muted);font-size:14px"></span>
+  </div>
+  <div class="flex items-center justify-between" style="margin-bottom:24px">
+    <div>
+      <h1 class="font-serif" id="trip-detail-name" style="font-size:28px;color:var(--navy)"></h1>
+      <p id="trip-detail-dates" style="color:var(--muted);font-size:14px;margin-top:4px"></p>
+    </div>
+    <div class="flex gap-1">
+      <button class="btn btn-outline btn-sm" onclick="togglePublic()">🔗 Share</button>
+      <button class="btn btn-teal btn-sm" onclick="openAddStopModal()">+ Add Stop</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTripTab('itinerary')">📋 Itinerary</button>
+    <button class="tab-btn" onclick="switchTripTab('budget')">💰 Budget</button>
+    <button class="tab-btn" onclick="switchTripTab('checklist')">✅ Packing</button>
+    <button class="tab-btn" onclick="switchTripTab('notes')">📝 Notes</button>
+  </div>
+  <!-- Itinerary Tab -->
+  <div id="tab-itinerary">
+    <div id="stops-list"></div>
+  </div>
+  <!-- Budget Tab -->
+  <div id="tab-budget" class="hidden">
+    <div class="budget-summary" id="budget-summary"></div>
+    <div id="budget-breakdown"></div>
+  </div>
+  <!-- Checklist Tab -->
+  <div id="tab-checklist" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div class="flex gap-2 items-center">
+        <input type="text" id="new-checklist-item" class="form-input" placeholder="Add item (e.g., Passport)">
+        <select id="checklist-category" class="form-select" style="width:160px">
+          <option value="documents">Documents</option>
+          <option value="clothing">Clothing</option>
+          <option value="electronics">Electronics</option>
+          <option value="toiletries">Toiletries</option>
+          <option value="other">Other</option>
+        </select>
+        <button class="btn btn-teal" onclick="addChecklistItem()">Add</button>
+      </div>
+    </div>
+    <div id="checklist-items"></div>
+  </div>
+  <!-- Notes Tab -->
+  <div id="tab-notes" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div class="form-group">
+        <textarea id="new-note-content" class="form-textarea" placeholder="Write a note or reminder for this trip..."></textarea>
+      </div>
+      <button class="btn btn-amber" onclick="addNote()" style="background:var(--amber);color:white">💾 Save Note</button>
+    </div>
+    <div id="notes-list"></div>
+  </div>
+</div>
+</div>
+
+<!-- CITY SEARCH -->
+<div id="city-search" class="page">
+<div class="container">
+  <h1 class="font-serif" style="font-size:28px;color:var(--navy);margin-bottom:8px">Explore Cities</h1>
+  <p style="color:var(--muted);margin-bottom:24px">Discover your next destination</p>
+  <div class="card" style="margin-bottom:24px">
+    <div class="flex gap-2">
+      <input type="text" id="city-search-input" class="form-input" placeholder="Search cities, countries..." oninput="searchCities()">
+      <select id="region-filter" class="form-select" style="width:180px" onchange="searchCities()">
+        <option value="">All Regions</option>
+        <option value="Europe">Europe</option>
+        <option value="Asia">Asia</option>
+        <option value="Americas">Americas</option>
+        <option value="Africa">Africa</option>
+        <option value="Oceania">Oceania</option>
+        <option value="Middle East">Middle East</option>
+      </select>
+    </div>
+  </div>
+  <div id="city-results"></div>
+</div>
+</div>
+
+<!-- ACTIVITY SEARCH -->
+<div id="activity-search" class="page">
+<div class="container">
+  <div class="flex items-center gap-2" style="margin-bottom:20px">
+    <button class="btn btn-outline btn-sm" id="activity-back-btn">← Back</button>
+  </div>
+  <h1 class="font-serif" id="activity-search-title" style="font-size:24px;color:var(--navy);margin-bottom:20px"></h1>
+  <div class="card" style="margin-bottom:20px">
+    <div class="flex gap-2">
+      <input type="text" id="activity-search-input" class="form-input" placeholder="Search activities..." oninput="searchActivities()">
+      <select id="activity-type-filter" class="form-select" style="width:180px" onchange="searchActivities()">
+        <option value="">All Types</option>
+        <option value="sightseeing">Sightseeing</option>
+        <option value="food">Food & Dining</option>
+        <option value="adventure">Adventure</option>
+        <option value="culture">Culture</option>
+        <option value="nature">Nature</option>
+        <option value="experience">Experience</option>
+      </select>
+    </div>
+  </div>
+  <div id="activity-results"></div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="page">
+<div class="container" style="max-width:600px">
+  <div class="profile-hero">
+    <div class="profile-avatar-large" id="profile-avatar-large">?</div>
+    <h2 class="font-serif" id="profile-name-display" style="font-size:24px">User Name</h2>
+    <p id="profile-email-display" style="opacity:0.7;font-size:14px;margin-top:4px">email</p>
+  </div>
+  <div class="card">
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input type="text" id="profile-name-input" class="form-input">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email (read-only)</label>
+      <input type="email" id="profile-email-input" class="form-input" readonly style="opacity:0.6">
+    </div>
+    <div class="flex gap-2" style="margin-top:8px">
+      <button class="btn btn-teal" onclick="saveProfile()">Save Changes</button>
+      <button class="btn btn-danger btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ADMIN / ANALYTICS -->
+<div id="admin" class="page">
+<div class="container">
+  <h1 class="font-serif" style="font-size:28px;color:var(--navy);margin-bottom:24px">📊 Analytics Dashboard</h1>
+  <div class="stat-cards" style="grid-template-columns:repeat(4,1fr)" id="admin-stats-grid"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px">
+    <div class="card">
+      <div class="section-title">🏙️ Top Cities</div>
+      <div id="admin-top-cities"></div>
+    </div>
+    <div class="card">
+      <div class="section-title">🕒 Recent Trips</div>
+      <div id="admin-recent-trips"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PUBLIC VIEW -->
+<div id="public-view" class="page">
+<div class="public-banner">🌍 This is a public trip plan shared with you</div>
+<div class="container">
+  <div id="public-trip-content"></div>
+</div>
+</div>
+
+</div><!-- /app-container -->
+
+<!-- ─── MODALS ─── -->
+
+<!-- Create Trip Modal -->
+<div class="modal-overlay" id="modal-create-trip">
+  <div class="modal">
+    <div class="modal-title">✈️ Create New Trip</div>
+    <div class="form-group">
+      <label class="form-label">Trip Name *</label>
+      <input type="text" id="new-trip-name" class="form-input" placeholder="e.g., European Summer 2025">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Start Date</label>
+        <input type="date" id="new-trip-start" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">End Date</label>
+        <input type="date" id="new-trip-end" class="form-input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea id="new-trip-desc" class="form-textarea" placeholder="What's this trip about?"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Cover Emoji (optional)</label>
+      <input type="text" id="new-trip-emoji" class="form-input" placeholder="🏖️" maxlength="2">
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-primary" onclick="createTrip()">Create Trip</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-create-trip')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Stop Modal -->
+<div class="modal-overlay" id="modal-add-stop">
+  <div class="modal">
+    <div class="modal-title">📍 Add City Stop</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">City *</label>
+        <input type="text" id="stop-city" class="form-input" placeholder="e.g., Paris">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Country</label>
+        <input type="text" id="stop-country" class="form-input" placeholder="e.g., France">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Arrival Date</label>
+        <input type="date" id="stop-start" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Departure Date</label>
+        <input type="date" id="stop-end" class="form-input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes</label>
+      <textarea id="stop-notes" class="form-textarea" placeholder="Hotel info, things to remember..."></textarea>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-teal" onclick="addStop()">Add Stop</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-add-stop')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Activity Modal -->
+<div class="modal-overlay" id="modal-add-activity">
+  <div class="modal">
+    <div class="modal-title">🎯 Add Activity</div>
+    <input type="hidden" id="activity-stop-id">
+    <div class="form-group">
+      <label class="form-label">Activity Name *</label>
+      <input type="text" id="activity-name" class="form-input" placeholder="e.g., Eiffel Tower Visit">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select id="activity-type" class="form-select">
+          <option value="sightseeing">Sightseeing</option>
+          <option value="food">Food & Dining</option>
+          <option value="adventure">Adventure</option>
+          <option value="culture">Culture</option>
+          <option value="nature">Nature</option>
+          <option value="experience">Experience</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estimated Cost (USD)</label>
+        <input type="number" id="activity-cost" class="form-input" placeholder="0">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="activity-date" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time</label>
+        <input type="time" id="activity-time" class="form-input">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Duration</label>
+      <input type="text" id="activity-duration" class="form-input" placeholder="e.g., 2 hours">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea id="activity-description" class="form-textarea" placeholder="Notes about this activity..."></textarea>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn btn-amber" style="background:var(--amber);color:white" onclick="saveActivity()">Save Activity</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-add-activity')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+const API = 'http://localhost:3001/api';
+let token = localStorage.getItem('traveloop_token');
+let currentUser = null;
+let currentTripId = null;
+let currentStopIdForActivity = null;
+let currentActivityStopCity = '';
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function api(endpoint, opts = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+  return fetch(`${API}${endpoint}`, { headers, ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(r => r.json());
+}
+
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = type ? `show ${type}` : 'show';
+  setTimeout(() => t.classList.remove('show', 'success', 'error'), 3000);
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const pg = document.getElementById(id);
+  if (pg) pg.classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === id);
+  });
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'my-trips') loadTrips();
+  if (id === 'city-search') searchCities();
+  if (id === 'profile') loadProfile();
+  if (id === 'admin') loadAdmin();
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ─── AUTH ─────────────────────────────────────────────────────────────────────
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='signup')));
+  document.getElementById('login-form').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('signup-form').classList.toggle('hidden', tab !== 'signup');
+  document.getElementById('auth-error').classList.add('hidden');
+}
+
+async function doLogin() {
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const res = await api('/auth/login', { method: 'POST', body: { email, password } });
+  if (res.error) { showAuthError(res.error); return; }
+  token = res.token; currentUser = res.user;
+  localStorage.setItem('traveloop_token', token);
+  initApp();
+}
+
+async function doSignup() {
+  const name = document.getElementById('signup-name').value;
+  const email = document.getElementById('signup-email').value;
+  const password = document.getElementById('signup-password').value;
+  const res = await api('/auth/signup', { method: 'POST', body: { name, email, password } });
+  if (res.error) { showAuthError(res.error); return; }
+  token = res.token; currentUser = res.user;
+  localStorage.setItem('traveloop_token', token);
+  initApp();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('auth-error');
+  el.textContent = msg; el.classList.remove('hidden');
+}
+
+function logout() {
+  token = null; currentUser = null;
+  localStorage.removeItem('traveloop_token');
+  document.getElementById('nav').classList.add('hidden');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('auth-page').classList.add('active');
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function initApp() {
+  if (!token) { logout(); hideLoader(); return; }
+  const user = await api('/auth/me');
+  if (user.error) { logout(); hideLoader(); return; }
+  currentUser = user;
+  document.getElementById('nav').classList.remove('hidden');
+  document.getElementById('nav-avatar').textContent = user.name[0].toUpperCase();
+  hideLoader();
+  showPage('dashboard');
+}
+
+function hideLoader() {
+  const l = document.getElementById('global-loader');
+  l.style.opacity = '0';
+  setTimeout(() => l.style.display = 'none', 400);
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting-text').textContent = `${greet}, ${currentUser?.name}! 👋`;
+
+  const trips = await api('/trips');
+  document.getElementById('stat-trips').textContent = trips.length || 0;
+  const totalCities = (trips || []).reduce((s, t) => s + (t.stopCount || 0), 0);
+  document.getElementById('stat-cities').textContent = totalCities;
+
+  // Recent trips
+  const container = document.getElementById('recent-trips-list');
+  if (!trips.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">🗺️</div><p class="text-muted">No trips yet. Create your first trip!</p></div>`;
+  } else {
+    container.innerHTML = trips.slice(0, 4).map(t => `
+      <div class="trip-card-mini" onclick="openTripDetail('${t.id}')">
+        <div class="trip-icon">${t.coverPhoto || '✈️'}</div>
+        <div>
+          <div style="font-weight:600;font-size:15px">${t.name}</div>
+          <div class="text-sm text-muted">${t.startDate || 'Dates TBD'} · ${t.stopCount || 0} cities</div>
+        </div>
+      </div>`).join('');
+  }
+
+  // Activity count (sum from all stops)
+  let actCount = 0;
+  for (const trip of (trips || [])) {
+    const detail = await api(`/trips/${trip.id}`);
+    if (detail.stops) detail.stops.forEach(s => actCount += (s.activities || []).length);
+  }
+  document.getElementById('stat-activities').textContent = actCount;
+
+  // Recommended
+  const cities = await api('/cities/search?q=');
+  document.getElementById('recommended-cities').innerHTML = (cities || []).slice(0,4).map(c => `
+    <div class="city-pill" onclick="showPage('city-search')">
+      <span class="city-emoji">${c.emoji}</span>
+      <div>
+        <div style="font-weight:600;font-size:14px">${c.name}</div>
+        <div class="text-sm text-muted">${c.country} · <span class="badge badge-${c.costIndex==='Low'?'teal':'amber'}">${c.costIndex} cost</span></div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── TRIPS ────────────────────────────────────────────────────────────────────
+async function loadTrips() {
+  const trips = await api('/trips');
+  const grid = document.getElementById('trips-grid');
+  if (!trips.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🧳</div><div class="empty-title">No trips yet</div><p class="empty-desc">Start planning your first adventure!</p><button class="btn btn-primary" onclick="openCreateTripModal()">+ Create Trip</button></div>`;
+    return;
+  }
+  grid.innerHTML = trips.map(t => `
+    <div class="trip-card" onclick="openTripDetail('${t.id}')">
+      <div class="trip-card-cover">${t.coverPhoto || '✈️'}</div>
+      <div class="trip-card-body">
+        <div class="trip-card-title">${t.name}</div>
+        <div class="trip-card-meta">
+          <span>📅 ${t.startDate || 'TBD'}</span>
+          <span>📍 ${t.stopCount || 0} cities</span>
+          ${t.isPublic ? '<span class="badge badge-teal">Public</span>' : ''}
+        </div>
+        <p class="text-sm text-muted" style="margin-bottom:14px">${t.description || 'No description'}</p>
+        <div class="trip-card-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-teal btn-sm" onclick="openTripDetail('${t.id}')">View</button>
+          <button class="btn btn-outline btn-sm" onclick="deleteTrip('${t.id}')">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openCreateTripModal() { openModal('modal-create-trip'); }
+
+async function createTrip() {
+  const name = document.getElementById('new-trip-name').value.trim();
+  if (!name) { toast('Trip name is required', 'error'); return; }
+  const trip = await api('/trips', { method: 'POST', body: {
+    name, startDate: document.getElementById('new-trip-start').value,
+    endDate: document.getElementById('new-trip-end').value,
+    description: document.getElementById('new-trip-desc').value,
+    coverPhoto: document.getElementById('new-trip-emoji').value || '✈️'
+  }});
+  closeModal('modal-create-trip');
+  ['new-trip-name','new-trip-start','new-trip-end','new-trip-desc','new-trip-emoji'].forEach(id => document.getElementById(id).value = '');
+  toast('Trip created! 🎉', 'success');
+  openTripDetail(trip.id);
+}
+
+async function deleteTrip(id) {
+  if (!confirm('Delete this trip?')) return;
+  await api(`/trips/${id}`, { method: 'DELETE' });
+  toast('Trip deleted');
+  loadTrips();
+}
+
+// ─── TRIP DETAIL ──────────────────────────────────────────────────────────────
+async function openTripDetail(id) {
+  currentTripId = id;
+  showPage('trip-detail');
+  switchTripTab('itinerary');
+  const trip = await api(`/trips/${id}`);
+  document.getElementById('trip-detail-name').textContent = trip.name;
+  document.getElementById('trip-breadcrumb').textContent = 'My Trips → ' + trip.name;
+  document.getElementById('trip-detail-dates').textContent =
+    (trip.startDate ? `${trip.startDate} → ${trip.endDate || '?'}` : 'Dates not set') +
+    (trip.isPublic ? '  🌐 Public' : '  🔒 Private');
+  renderStops(trip.stops || []);
+}
+
+function switchTripTab(tab) {
+  ['itinerary','budget','checklist','notes'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['itinerary','budget','checklist','notes'][i] === tab);
+  });
+  if (tab === 'budget') loadBudget();
+  if (tab === 'checklist') loadChecklist();
+  if (tab === 'notes') loadNotes();
+}
+
+function renderStops(stops) {
+  const container = document.getElementById('stops-list');
+  if (!stops.length) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📍</div><div class="empty-title">No stops yet</div><p class="empty-desc">Add cities to build your itinerary</p><button class="btn btn-teal" onclick="openAddStopModal()">+ Add First Stop</button></div>`;
+    return;
+  }
+  container.innerHTML = stops.sort((a,b) => (a.order||0)-(b.order||0)).map(stop => `
+    <div class="stop-card">
+      <div class="stop-header">
+        <div>
+          <div class="stop-city">📍 ${stop.city}${stop.country ? `, ${stop.country}` : ''}</div>
+          <div class="text-sm text-muted" style="margin-top:4px">${stop.startDate || ''} ${stop.endDate ? '→ '+stop.endDate : ''}</div>
+        </div>
+        <div class="flex gap-1">
+          <button class="btn btn-outline btn-sm" onclick="openActivitySearch('${stop.id}','${stop.city}')">+ Activity</button>
+          <button class="btn btn-outline btn-sm" onclick="openAddActivityModal('${stop.id}')">✏️ Manual</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStop('${stop.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="stop-body">
+        ${stop.notes ? `<p class="text-sm text-muted" style="margin-bottom:12px">📝 ${stop.notes}</p>` : ''}
+        ${(stop.activities||[]).length ? (stop.activities||[]).map(a => `
+          <div class="activity-item">
+            <span class="activity-type-badge type-${a.type}">${a.type}</span>
+            <div style="flex:1">
+              <div style="font-weight:600;font-size:14px">${a.name}</div>
+              <div class="text-sm text-muted">${a.time||''} ${a.duration ? '· '+a.duration : ''} ${a.cost ? '· $'+a.cost : ''}</div>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="deleteActivity('${a.id}')">✕</button>
+          </div>`).join('') : '<p class="text-sm text-muted">No activities yet. Add some!</p>'}
+      </div>
+    </div>`).join('');
+}
+
+function openAddStopModal() { openModal('modal-add-stop'); }
+
+async function addStop() {
+  const city = document.getElementById('stop-city').value.trim();
+  if (!city) { toast('City is required', 'error'); return; }
+  await api(`/trips/${currentTripId}/stops`, { method: 'POST', body: {
+    city, country: document.getElementById('stop-country').value,
+    startDate: document.getElementById('stop-start').value,
+    endDate: document.getElementById('stop-end').value,
+    notes: document.getElementById('stop-notes').value
+  }});
+  closeModal('modal-add-stop');
+  ['stop-city','stop-country','stop-start','stop-end','stop-notes'].forEach(id => document.getElementById(id).value = '');
+  toast('Stop added! 📍', 'success');
+  const trip = await api(`/trips/${currentTripId}`);
+  renderStops(trip.stops || []);
+}
+
+async function deleteStop(id) {
+  if (!confirm('Delete this stop?')) return;
+  await api(`/stops/${id}`, { method: 'DELETE' });
+  toast('Stop removed');
+  const trip = await api(`/trips/${currentTripId}`);
+  renderStops(trip.stops || []);
+}
+
+function openAddActivityModal(stopId) {
+  currentStopIdForActivity = stopId;
+  document.getElementById('activity-stop-id').value = stopId;
+  openModal('modal-add-activity');
+}
+
+async function saveActivity() {
+  const name = document.getElementById('activity-name').value.trim();
+  if (!name) { toast('Activity name required', 'error'); return; }
+  const stopId = document.getElementById('activity-stop-id').value;
+  await api(`/stops/${stopId}/activities`, { method: 'POST', body: {
+    name, type: document.getElementById('activity-type').value,
+    cost: document.getElementById('activity-cost').value,
+    duration: document.getElementById('activity-duration').value,
+    description: document.getElementById('activity-description').value,
+    date: document.getElementById('activity-date').value,
+    time: document.getElementById('activity-time').value
+  }});
+  closeModal('modal-add-activity');
+  ['activity-name','activity-cost','activity-duration','activity-description','activity-date','activity-time'].forEach(id => document.getElementById(id).value = '');
+  toast('Activity added! 🎯', 'success');
+  const trip = await api(`/trips/${currentTripId}`);
+  renderStops(trip.stops || []);
+}
+
+async function deleteActivity(id) {
+  await api(`/activities/${id}`, { method: 'DELETE' });
+  toast('Activity removed');
+  const trip = await api(`/trips/${currentTripId}`);
+  renderStops(trip.stops || []);
+}
+
+async function togglePublic() {
+  const trip = await api(`/trips/${currentTripId}`);
+  const updated = await api(`/trips/${currentTripId}`, { method: 'PUT', body: { isPublic: !trip.isPublic }});
+  if (updated.isPublic) {
+    const url = `${window.location.origin}?public=${currentTripId}`;
+    prompt('Share this link:', url);
+  }
+  toast(updated.isPublic ? '🌐 Trip is now public!' : '🔒 Trip is now private');
+  openTripDetail(currentTripId);
+}
+
+// ─── BUDGET ───────────────────────────────────────────────────────────────────
+async function loadBudget() {
+  const trip = await api(`/trips/${currentTripId}`);
+  let total = 0, byType = {};
+  (trip.stops || []).forEach(stop => {
+    (stop.activities || []).forEach(a => {
+      total += parseFloat(a.cost) || 0;
+      byType[a.type] = (byType[a.type] || 0) + (parseFloat(a.cost) || 0);
+    });
+  });
+  const colors = { sightseeing:'#2B6CB0', food:'#C05621', adventure:'#38A169', culture:'#6B46C1', nature:'#276749', experience:'#E53E3E' };
+  document.getElementById('budget-summary').innerHTML = `
+    <div style="margin-bottom:8px;font-size:13px;opacity:0.7">ESTIMATED TOTAL COST</div>
+    <div class="budget-total">$${total.toFixed(2)}</div>
+    <div style="margin-top:8px;font-size:13px;opacity:0.7">${(trip.stops||[]).length} stops · ${(trip.stops||[]).reduce((s,st)=>s+(st.activities||[]).length,0)} activities</div>
+    <div class="budget-bars" style="margin-top:20px">
+      ${Object.entries(byType).map(([type, amt]) => `
+        <div class="budget-bar-item">
+          <div class="budget-bar-label"><span>${type}</span><span>$${amt.toFixed(2)}</span></div>
+          <div class="budget-bar-track"><div class="budget-bar-fill" style="width:${total?((amt/total)*100).toFixed(1):0}%;background:${colors[type]||'#718096'}"></div></div>
+        </div>`).join('')}
+    </div>`;
+  const avgPerDay = trip.startDate && trip.endDate ?
+    (total / Math.max(1, Math.ceil((new Date(trip.endDate) - new Date(trip.startDate)) / 86400000))).toFixed(2) : null;
+  document.getElementById('budget-breakdown').innerHTML = `
+    <div class="card" style="margin-top:16px">
+      <div class="section-title">Cost Per Activity</div>
+      ${avgPerDay ? `<p class="text-sm text-muted" style="margin-bottom:16px">~$${avgPerDay} per day</p>` : ''}
+      ${(trip.stops||[]).flatMap(s => (s.activities||[]).map(a => `
+        <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span><span class="badge badge-slate">${a.type}</span> <span style="margin-left:8px">${a.name}</span></span>
+          <strong>$${parseFloat(a.cost||0).toFixed(2)}</strong>
+        </div>`)).join('') || '<p class="text-muted text-sm">No activities with costs yet.</p>'}
+    </div>`;
+}
+
+// ─── CHECKLIST ────────────────────────────────────────────────────────────────
+async function loadChecklist() {
+  const items = await api(`/trips/${currentTripId}/checklist`);
+  renderChecklist(items);
+}
+
+function renderChecklist(items) {
+  const el = document.getElementById('checklist-items');
+  if (!items.length) { el.innerHTML = '<p class="text-muted text-sm">No items yet. Add something to pack!</p>'; return; }
+  const grouped = {};
+  items.forEach(i => { if (!grouped[i.category]) grouped[i.category] = []; grouped[i.category].push(i); });
+  const emojis = { documents:'📄', clothing:'👕', electronics:'💻', toiletries:'🧴', other:'📦' };
+  el.innerHTML = Object.entries(grouped).map(([cat, catItems]) => `
+    <div style="margin-bottom:20px">
+      <div style="font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">${emojis[cat]||'📦'} ${cat}</div>
+      ${catItems.map(item => `
+        <div class="checklist-item ${item.packed ? 'packed' : ''}" id="check-${item.id}">
+          <div class="checklist-check ${item.packed ? 'checked' : ''}" onclick="togglePacked('${item.id}',${!item.packed})">
+            ${item.packed ? '✓' : ''}
+          </div>
+          <span class="checklist-name" style="flex:1">${item.item}</span>
+          <button class="btn btn-outline btn-sm" onclick="deleteChecklistItem('${item.id}')">✕</button>
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+async function addChecklistItem() {
+  const item = document.getElementById('new-checklist-item').value.trim();
+  if (!item) return;
+  const category = document.getElementById('checklist-category').value;
+  await api(`/trips/${currentTripId}/checklist`, { method: 'POST', body: { item, category }});
+  document.getElementById('new-checklist-item').value = '';
+  toast('Item added ✅', 'success');
+  loadChecklist();
+}
+
+async function togglePacked(id, packed) {
+  await api(`/checklist/${id}`, { method: 'PUT', body: { packed }});
+  loadChecklist();
+}
+
+async function deleteChecklistItem(id) {
+  await api(`/checklist/${id}`, { method: 'DELETE' });
+  loadChecklist();
+}
+
+// ─── NOTES ────────────────────────────────────────────────────────────────────
+async function loadNotes() {
+  const notes = await api(`/trips/${currentTripId}/notes`);
+  const el = document.getElementById('notes-list');
+  if (!notes.length) { el.innerHTML = '<p class="text-muted text-sm">No notes yet.</p>'; return; }
+  el.innerHTML = notes.map(n => `
+    <div class="note-card">
+      <div class="note-time">${new Date(n.createdAt).toLocaleString()}</div>
+      <div class="note-content">${n.content}</div>
+      <div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="deleteNote('${n.id}')">Delete</button></div>
+    </div>`).join('');
+}
+
+async function addNote() {
+  const content = document.getElementById('new-note-content').value.trim();
+  if (!content) return;
+  await api(`/trips/${currentTripId}/notes`, { method: 'POST', body: { content }});
+  document.getElementById('new-note-content').value = '';
+  toast('Note saved 📝', 'success');
+  loadNotes();
+}
+
+async function deleteNote(id) {
+  await api(`/notes/${id}`, { method: 'DELETE' });
+  loadNotes();
+}
+
+// ─── CITY SEARCH ──────────────────────────────────────────────────────────────
+async function searchCities() {
+  const q = document.getElementById('city-search-input')?.value || '';
+  const region = document.getElementById('region-filter')?.value || '';
+  const cities = await api(`/cities/search?q=${encodeURIComponent(q)}&region=${encodeURIComponent(region)}`);
+  const el = document.getElementById('city-results');
+  if (!cities.length) { el.innerHTML = '<p class="text-muted">No cities found.</p>'; return; }
+  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">` +
+    cities.map(c => `
+      <div class="card card-sm" style="cursor:default">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <span style="font-size:36px">${c.emoji}</span>
+          <div>
+            <div style="font-weight:700;font-size:16px;color:var(--navy)">${c.name}</div>
+            <div class="text-sm text-muted">${c.country} · ${c.region}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <span class="badge badge-${c.costIndex==='Low'?'teal':c.costIndex==='Very High'?'slate':'amber'}">${c.costIndex} cost</span>
+          <span class="badge badge-slate">⭐ ${c.popularity}/100</span>
+        </div>
+        <button class="btn btn-teal btn-sm w-full" style="justify-content:center" onclick="quickAddCityToTrip('${c.name}','${c.country}')">+ Add to Current Trip</button>
+      </div>`).join('') + `</div>`;
+}
+
+async function quickAddCityToTrip(city, country) {
+  if (!currentTripId) { toast('Open a trip first!', 'error'); return; }
+  await api(`/trips/${currentTripId}/stops`, { method: 'POST', body: { city, country }});
+  toast(`${city} added to your trip! 📍`, 'success');
+}
+
+// ─── ACTIVITY SEARCH ──────────────────────────────────────────────────────────
+function openActivitySearch(stopId, city) {
+  currentStopIdForActivity = stopId;
+  currentActivityStopCity = city;
+  document.getElementById('activity-search-title').textContent = `Activities in ${city}`;
+  document.getElementById('activity-search-input').value = '';
+  document.getElementById('activity-back-btn').onclick = () => showPage('trip-detail');
+  showPage('activity-search');
+  searchActivities();
+}
+
+async function searchActivities() {
+  const q = document.getElementById('activity-search-input')?.value || '';
+  const type = document.getElementById('activity-type-filter')?.value || '';
+  const city = currentActivityStopCity || '';
+  const activities = await api(`/activities/search?q=${encodeURIComponent(q)}&city=${encodeURIComponent(city)}&type=${encodeURIComponent(type)}`);
+  const el = document.getElementById('activity-results');
+  const typeColors = { sightseeing:'type-sightseeing', food:'type-food', adventure:'type-adventure', culture:'type-culture', nature:'type-nature', experience:'type-experience' };
+  if (!activities.length) { el.innerHTML = '<p class="text-muted">No activities found. Try a different search.</p>'; return; }
+  el.innerHTML = activities.map(a => `
+    <div class="search-result-item">
+      <div>
+        <div style="font-weight:600;margin-bottom:4px">${a.name} <span class="activity-type-badge ${typeColors[a.type]||''}">${a.type}</span></div>
+        <div class="text-sm text-muted">${a.description}</div>
+        <div class="text-sm" style="margin-top:4px">💰 $${a.cost} · ⏱ ${a.duration}</div>
+      </div>
+      <button class="btn btn-teal btn-sm" onclick="addActivityFromSearch('${a.name.replace(/'/g,"\\'")}','${a.type}',${a.cost},'${a.duration}','${a.description.replace(/'/g,"\\'")}')">+ Add</button>
+    </div>`).join('');
+}
+
+async function addActivityFromSearch(name, type, cost, duration, description) {
+  await api(`/stops/${currentStopIdForActivity}/activities`, { method: 'POST', body: { name, type, cost, duration, description }});
+  toast(`"${name}" added! 🎯`, 'success');
+  showPage('trip-detail');
+  const trip = await api(`/trips/${currentTripId}`);
+  renderStops(trip.stops || []);
+}
+
+// ─── PROFILE ──────────────────────────────────────────────────────────────────
+function loadProfile() {
+  if (!currentUser) return;
+  document.getElementById('profile-avatar-large').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('profile-name-display').textContent = currentUser.name;
+  document.getElementById('profile-email-display').textContent = currentUser.email;
+  document.getElementById('profile-name-input').value = currentUser.name;
+  document.getElementById('profile-email-input').value = currentUser.email;
+}
+
+async function saveProfile() {
+  const name = document.getElementById('profile-name-input').value.trim();
+  if (!name) { toast('Name required', 'error'); return; }
+  const updated = await api('/auth/profile', { method: 'PUT', body: { name }});
+  currentUser = { ...currentUser, ...updated };
+  document.getElementById('nav-avatar').textContent = name[0].toUpperCase();
+  toast('Profile updated! ✅', 'success');
+  loadProfile();
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────────
+async function loadAdmin() {
+  const stats = await api('/admin/stats');
+  document.getElementById('admin-stats-grid').innerHTML = `
+    <div class="admin-stat"><div class="admin-stat-num">${stats.totalUsers}</div><div class="admin-stat-label">Users</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${stats.totalTrips}</div><div class="admin-stat-label">Trips</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${stats.totalStops}</div><div class="admin-stat-label">Stops</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${stats.totalActivities}</div><div class="admin-stat-label">Activities</div></div>`;
+  document.getElementById('admin-top-cities').innerHTML = (stats.topCities||[]).length ?
+    stats.topCities.map((c,i) => `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span>${i+1}. ${c.city}</span><strong>${c.count} stops</strong></div>`).join('') :
+    '<p class="text-muted text-sm">No data yet</p>';
+  document.getElementById('admin-recent-trips').innerHTML = (stats.recentTrips||[]).length ?
+    stats.recentTrips.map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><div style="font-weight:600">${t.name}</div><div class="text-sm text-muted">${t.owner} · ${new Date(t.createdAt).toLocaleDateString()}</div></div>`).join('') :
+    '<p class="text-muted text-sm">No trips yet</p>';
+}
+
+// ─── PUBLIC VIEW ──────────────────────────────────────────────────────────────
+async function loadPublicTrip(id) {
+  const data = await fetch(`${API}/trips/${id}/public`).then(r => r.json());
+  if (data.error) { document.getElementById('public-trip-content').innerHTML = '<p class="text-muted">This trip is private or not found.</p>'; return; }
+  document.getElementById('public-trip-content').innerHTML = `
+    <h1 class="font-serif" style="font-size:32px;color:var(--navy);margin-bottom:8px">${data.name}</h1>
+    <p class="text-muted" style="margin-bottom:4px">Planned by ${data.ownerName}</p>
+    <p class="text-muted" style="margin-bottom:24px">${data.startDate||''} ${data.endDate ? '→ '+data.endDate : ''}</p>
+    <p style="margin-bottom:24px">${data.description||''}</p>
+    <div class="timeline">
+      ${(data.stops||[]).map(s => `
+        <div class="timeline-stop">
+          <div class="timeline-dot"></div>
+          <div class="card">
+            <h3 class="font-serif" style="font-size:18px;color:var(--navy);margin-bottom:8px">📍 ${s.city}${s.country?', '+s.country:''}</h3>
+            ${(s.activities||[]).map(a => `<div class="activity-item"><span class="activity-type-badge type-${a.type}">${a.type}</span><div style="margin-left:12px"><strong>${a.name}</strong>${a.cost?' · $'+a.cost:''}</div></div>`).join('')}
+          </div>
+        </div>`).join('')}
+    </div>`;
+  document.getElementById('nav').classList.add('hidden');
+  showPage('public-view');
+}
+
+// ─── STARTUP ──────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  // Check for public trip link
+  const params = new URLSearchParams(window.location.search);
+  const publicId = params.get('public');
+  if (publicId) { hideLoader(); loadPublicTrip(publicId); return; }
+
+  if (token) {
+    initApp();
+  } else {
+    hideLoader();
+    document.getElementById('auth-page').classList.add('active');
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+  });
+
+  // Enter key on login
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+});
+</script>
+</body>
+</html>
